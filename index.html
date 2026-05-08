@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微信支付医疗行业经营周报</title>
+<style>
+:root {
+  --primary: #07C160;
+  --primary-dark: #059B4B;
+  --danger: #FA5151;
+  --warning: #FFC300;
+  --info: #10AEFF;
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --text: #1a1a1a;
+  --text-secondary: #666666;
+  --border: #e8e8e8;
+  --radius: 12px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+
+.header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: white; padding: 40px 24px 32px; text-align: center; position: relative; overflow: hidden; }
+.header::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(7,193,96,0.1) 0%, transparent 50%); animation: pulse 4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.header h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; position: relative; }
+.header .subtitle { font-size: 14px; opacity: 0.8; position: relative; }
+
+.week-nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 12px; overflow-x: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.week-nav label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; font-weight: 500; }
+.week-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); font-size: 13px; cursor: pointer; white-space: nowrap; transition: all .2s; }
+.week-btn:hover { border-color: var(--primary); color: var(--primary); }
+.week-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+.container { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
+
+.verdict-card { background: linear-gradient(135deg, #07C160 0%, #059B4B 100%); color: white; border-radius: var(--radius); padding: 24px; margin-bottom: 24px; position: relative; overflow: hidden; }
+.verdict-card::after { content: ''; position: absolute; right: -20px; top: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+.verdict-card .tag { display: inline-block; background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; margin-bottom: 10px; }
+.verdict-card h2 { font-size: 16px; line-height: 1.6; font-weight: 500; }
+
+.section { margin-bottom: 24px; }
+.section-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 14px; padding-left: 12px; border-left: 3px solid var(--primary); }
+
+.change-card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; border: 1px solid var(--border); transition: box-shadow .2s; }
+.change-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+.change-card .card-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.change-card .num { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.change-card h3 { font-size: 15px; font-weight: 600; line-height: 1.5; }
+.change-card .fact { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.7; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.meta-item { background: #f8f9fa; border-radius: 8px; padding: 8px 12px; }
+.meta-item .label { font-size: 11px; color: var(--text-secondary); }
+.meta-item .value { font-size: 13px; font-weight: 600; margin-top: 2px; }
+.meta-item .value.positive { color: var(--primary); }
+.meta-item .value.negative { color: var(--danger); }
+.meta-item .value.neutral { color: var(--warning); }
+
+.risk-card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; border-left: 4px solid var(--danger); border-right: 1px solid var(--border); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.risk-card.p1 { border-left-color: var(--danger); }
+.risk-card.p2 { border-left-color: var(--warning); }
+.risk-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; color: white; margin-right: 6px; }
+.risk-badge.p1 { background: var(--danger); }
+.risk-badge.p2 { background: var(--warning); }
+.risk-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.risk-card .desc { font-size: 13px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 10px; }
+.risk-card .action { font-size: 13px; color: var(--primary-dark); font-weight: 500; padding: 8px 12px; background: #f0faf4; border-radius: 8px; }
+
+.kr-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--card); margin-bottom: 14px; }
+.kr-table th { background: #f8f9fa; padding: 12px 16px; font-size: 12px; text-align: left; font-weight: 600; color: var(--text-secondary); }
+.kr-table td { padding: 12px 16px; font-size: 13px; border-top: 1px solid var(--border); }
+.kr-table .kr-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.kr-tag.up { background: #e6f9ee; color: #059B4B; }
+.kr-tag.down { background: #fde8e8; color: #d32f2f; }
+.kr-tag.watch { background: #fff8e1; color: #f57c00; }
+
+.action-card { background: var(--card); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 10px; border: 1px solid var(--border); display: flex; align-items: flex-start; gap: 12px; }
+.action-card .priority { min-width: 36px; height: 22px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; }
+.action-card .priority.p0 { background: var(--danger); }
+.action-card .priority.p1 { background: var(--info); }
+.action-card .content h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.action-card .content p { font-size: 12px; color: var(--text-secondary); }
+.action-card .owner { margin-top: 6px; display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; background: #f0f0f0; color: var(--text-secondary); }
+
+.discuss-card { background: var(--card); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 10px; border: 1px solid var(--border); }
+.discuss-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+.discuss-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+.final-verdict { background: var(--card); border-radius: var(--radius); padding: 24px; border: 2px solid var(--primary); text-align: center; }
+.final-verdict .status { font-size: 20px; font-weight: 700; color: var(--danger); margin-bottom: 8px; }
+.final-verdict .reason { font-size: 13px; color: var(--text-secondary); line-height: 1.7; text-align: left; }
+
+.footer { text-align: center; padding: 24px; font-size: 12px; color: var(--text-secondary); }
+
+.report-content { display: none; }
+.report-content.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>微信支付 · 医疗行业经营周报</h1>
+  <div class="subtitle">OKR 强耦合版 · 2026H1</div>
+</div>
+
+<div class="week-nav" id="weekNav">
+  <label>历史周报：</label>
+  <!-- 动态生成 -->
+</div>
+
+<div class="container" id="reportContainer">
+  <!-- 各周报内容由JS动态切换 -->
+</div>
+
+<div class="footer">
+  微信支付医疗健康行业经营分析 Agent · 自动生成<br>
+  服务于 2026H1 OKR 推进
+</div>
+
+<script>
+// 周报数据存储
+const reports = [
+  {
+    id: 'week19',
+    week: '第19周',
+    period: '5.5 - 5.8',
+    date: '2026-05-08',
+    status: '竞争加剧周',
+    statusColor: '#FA5151',
+    verdict: '本周保险AI Agent赛道加速进入理赔实战期，医保便捷支付"一码付"在陕西等省正式落地并形成对比竞争格局（蚂蚁刷脸覆盖35.4万家），微医保产品4月底完成重磅升级，三项变化叠加构成"O1产品创新+O2支付入口+O3竞争壁垒"的多线共振窗口。',
+    changes: [
+      {
+        title: '保险AI Agent《"龙虾"技能洞察报告》发布，理赔合规占比超24%',
+        fact: '复旦大学许闲教授团队5月5日发布报告，539个AI Agent Skill中理赔类13.65%+合规类13.54%，合计超24%。平安、新华、人保均进入"实际应用"阶段。',
+        okr: 'O1-KR1',
+        impact: '正向',
+        lever: '产品/场景',
+        result: '产品/竞争',
+        cycle: '中期',
+        grade: '大'
+      },
+      {
+        title: '陕西省医保"一码支付"本周正式落地，微信为开通入口之一',
+        fact: '5月7日起，陕西汉中、宝鸡、铜川正式上线——出示一次医保码即可同步完成统筹基金+个账+自费三类结算。微信和支付宝双入口并行。',
+        okr: 'O2-KR2/KR3',
+        impact: '正向',
+        lever: '入口/场景',
+        result: '增长/体验',
+        cycle: '短期',
+        grade: '中'
+      },
+      {
+        title: '蚂蚁刷脸支付覆盖35.4万家机构、日均1200万笔',
+        fact: '4月30日国家医保局推进会披露：蚂蚁医保码激活9.2亿用户、日支付1200万笔（刷脸650万笔），并推出"医保云陪诊"和"医保智能体"。',
+        okr: 'O2-KR1/O3-KR2',
+        impact: '负向',
+        lever: '入口/竞争',
+        result: '竞争/增长',
+        cycle: '中长期',
+        grade: '大'
+      },
+      {
+        title: '微医保·百万医疗险完成四维升级（保额/特药/医院/康复）',
+        fact: '泰康在线联合微保将保额升至600万，新增非癌症特药、190家私立医院+12家质子重离子医院、康复住院报销。接入微信快赔通道。',
+        okr: 'O1-KR1/KR2',
+        impact: '正向',
+        lever: '产品/场景',
+        result: '增长/体验',
+        cycle: '短期',
+        grade: '中'
+      },
+      {
+        title: '119个统筹地区首批入选医保便捷支付推进名单',
+        fact: '国家医保局公布首批名单覆盖31省+兵团，22省刷码支付全覆盖、23省移动支付全覆盖、7省一码支付全覆盖。政策窗口全面打开。',
+        okr: 'O2-KR1/KR2',
+        impact: '正向',
+        lever: '入口/合作',
+        result: '增长',
+        cycle: '中期',
+        grade: '大'
+      }
+    ],
+    risks: [
+      {
+        title: '蚂蚁"医保智能体"上线，定位全流程就医助手',
+        level: 'P1',
+        okr: 'O2-KR1/KR3',
+        desc: '蚂蚁已从"支付工具"向"就医全流程智能体"进化。一旦用户习惯在支付宝完成挂号-缴费-报销-理赔全链路，迁移成本极高。',
+        action: 'PM+策划本月内输出"微信医保就医助手"产品规划对标方案'
+      },
+      {
+        title: '一码付双入口并行，差异化不足',
+        level: 'P2',
+        okr: 'O2-KR2',
+        desc: '一码付同时支持微信和支付宝，用户无天然偏好。最终谁成为默认入口取决于医院推荐和物料铺设速度。',
+        action: 'BD确认陕西新上线医院微信物料铺设计划；运营确认开通引导完成率'
+      },
+      {
+        title: 'AI理赔Skill竞赛加速，微保需回答"我们的Skill是什么"',
+        level: 'P1',
+        okr: 'O1-KR1',
+        desc: '平安/众安已进入AI理赔实际应用，微保仅"探索1-2种形态"。若H1结束无可demo的AI理赔Skill，行业叙事被动。',
+        action: 'PM+数据团队下周出具"AI理赔助手MVP Skill"6月落地可行性评估'
+      }
+    ],
+    krImpact: {
+      positive: [
+        { kr: 'O1-KR1', signal: '微医保升级接入微信快赔通道、AI理赔行业验证方向正确' },
+        { kr: 'O1-KR2', signal: '微医保四维升级提供产品弹药（保额600万、康复差异化）' },
+        { kr: 'O2-KR2', signal: '陕西一码付落地、119地区政策窗口全开' },
+        { kr: 'O2-KR3', signal: '苏州信用就医扩面（118家医院、600万人次）提供参考路径' }
+      ],
+      negative: [
+        { kr: 'O2-KR1', signal: '蚂蚁日均1200万笔 vs 微信目标130万/日，规模差距悬殊' },
+        { kr: 'O3-KR2', signal: '蚂蚁"医保智能体"已上线，服务纵深面临超越风险' }
+      ],
+      watch: [
+        { kr: 'O1-KR1(AI理赔)', signal: '行业进入实战期，微保落地节奏待明确' },
+        { kr: 'O2-KR1(服务商)', signal: '政策窗口开但本周无新增服务商信息' },
+        { kr: 'O3-KR3(数字人民币)', signal: '央行2.0方案发布，公立医院试点探索中' }
+      ]
+    },
+    actions: [
+      { title: 'AI理赔助手MVP Skill 6月落地方案', okr: 'O1-KR1', priority: 'P0', owner: 'PM+数据+AI', reason: '行业已从概念进入Skill竞赛，H1仅剩不到2月' },
+      { title: '陕西等一码付新省份微信物料铺设', okr: 'O2-KR2', priority: 'P0', owner: 'BD+运营', reason: '双入口并行，早一周铺设多一周先发优势' },
+      { title: '对标蚂蚁"医保智能体"产品方向', okr: 'O2-KR1/KR3', priority: 'P1', owner: '策划+PM', reason: '蚂蚁已延伸到就医全流程，不跟进将降维为纯通道' },
+      { title: '微医保升级后新保转化Campaign', okr: 'O1-KR2', priority: 'P1', owner: '运营+增长', reason: '5月冲刺期，产品升级红利需本月转化为新保增量' },
+      { title: '跟进O2-KR1服务商对接进度', okr: 'O2-KR1', priority: 'P1', owner: 'BD+PM', reason: '119地区窗口开，确认当前完成度及剩余pipeline' }
+    ],
+    discussions: [
+      { title: 'O2战略定位："追份额"还是"打纵深"？', desc: '微信130万笔/日仅为蚂蚁1/9，是否应调整为在特定城市/医院打深全流程体验？' },
+      { title: 'AI理赔Skill归属与优先级定义', desc: '是否需要在5月内将AI理赔从"探索"升级为"必交付项"，明确PM owner和6月deadline？' },
+      { title: '新保增长Campaign的核心场景选择', desc: '主打哪个人群？通过哪个入口（就医记录/AI智能体/赠险召回）转化？' }
+    ],
+    finalReason: '蚂蚁数据曝光形成直接压力（1200万笔+35.4万家+智能体）；AI理赔赛道提速；利好发生但需立即转化为执行动作。'
+  }
+];
+
+// 渲染函数
+function renderReport(report) {
+  const impactClass = (impact) => impact === '正向' ? 'positive' : impact === '负向' ? 'negative' : 'neutral';
+  
+  return `
+    <div class="verdict-card">
+      <div class="tag">${report.week} · ${report.period}</div>
+      <h2>${report.verdict}</h2>
+    </div>
+
+    <div class="section">
+      <div class="section-title">本周核心变化 TOP ${report.changes.length}</div>
+      ${report.changes.map((c, i) => `
+        <div class="change-card">
+          <div class="card-header">
+            <div class="num">${i+1}</div>
+            <h3>${c.title}</h3>
+          </div>
+          <div class="fact">${c.fact}</div>
+          <div class="meta-grid">
+            <div class="meta-item"><div class="label">关联 O/KR</div><div class="value">${c.okr}</div></div>
+            <div class="meta-item"><div class="label">KR影响</div><div class="value ${impactClass(c.impact)}">${c.impact}</div></div>
+            <div class="meta-item"><div class="label">影响杠杆</div><div class="value">${c.lever}</div></div>
+            <div class="meta-item"><div class="label">影响结果</div><div class="value">${c.result}</div></div>
+            <div class="meta-item"><div class="label">影响周期</div><div class="value">${c.cycle}</div></div>
+            <div class="meta-item"><div class="label">格局影响</div><div class="value">${c.grade}</div></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section">
+      <div class="section-title">舆情 / 体验 / 风险 TOP 3</div>
+      ${report.risks.map(r => `
+        <div class="risk-card ${r.level.toLowerCase()}">
+          <h3><span class="risk-badge ${r.level.toLowerCase()}">${r.level}</span>${r.title}</h3>
+          <div class="desc"><strong>关联：</strong>${r.okr}｜${r.desc}</div>
+          <div class="action">▶ ${r.action}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section">
+      <div class="section-title">O/KR 周度影响判断</div>
+      <table class="kr-table">
+        <tr><th>方向</th><th>KR</th><th>本周信号</th></tr>
+        ${report.krImpact.positive.map(k => `<tr><td><span class="kr-tag up">▲ 正向</span></td><td>${k.kr}</td><td>${k.signal}</td></tr>`).join('')}
+        ${report.krImpact.negative.map(k => `<tr><td><span class="kr-tag down">▼ 负向</span></td><td>${k.kr}</td><td>${k.signal}</td></tr>`).join('')}
+        ${report.krImpact.watch.map(k => `<tr><td><span class="kr-tag watch">● 观察</span></td><td>${k.kr}</td><td>${k.signal}</td></tr>`).join('')}
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">下周最该推进的动作</div>
+      ${report.actions.map(a => `
+        <div class="action-card">
+          <div class="priority ${a.priority.toLowerCase()}">${a.priority}</div>
+          <div class="content">
+            <h4>${a.title}</h4>
+            <p>${a.reason}</p>
+            <span class="owner">${a.owner} · ${a.okr}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section">
+      <div class="section-title">下周重点讨论问题</div>
+      ${report.discussions.map(d => `
+        <div class="discuss-card">
+          <h4>${d.title}</h4>
+          <p>${d.desc}</p>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section">
+      <div class="section-title">本周最终总评</div>
+      <div class="final-verdict">
+        <div class="status" style="color:${report.statusColor}">${report.status}</div>
+        <div class="reason">${report.finalReason}</div>
+      </div>
+    </div>
+  `;
+}
+
+// 初始化导航和内容
+function init() {
+  const nav = document.getElementById('weekNav');
+  const container = document.getElementById('reportContainer');
+  
+  reports.forEach((r, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'week-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = `${r.week}（${r.period}）`;
+    btn.onclick = () => {
+      document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      container.innerHTML = renderReport(r);
+    };
+    nav.appendChild(btn);
+  });
+  
+  container.innerHTML = renderReport(reports[0]);
+}
+
+init();
+</script>
+</body>
+</html>
